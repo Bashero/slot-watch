@@ -1,0 +1,42 @@
+name: watch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # every 5 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch:         # lets you press "Run workflow" to test
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install
+        run: npm install --no-audit --no-fund --loglevel=error
+
+      - name: Load last seen slots
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}
+          restore-keys: state-
+
+      - name: Check the page
+        run: node check.js
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          BOOKING_URL: ${{ secrets.BOOKING_URL }}
+          TARGET_DATES: "2027-01-06,2027-01-07"
+          STOP_AFTER: "2027-01-08"
+
+      - name: Save last seen slots
+        if: always() && hashFiles('state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}
