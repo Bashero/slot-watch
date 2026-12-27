@@ -1,0 +1,10 @@
+{
+  "name": "slot-watch",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Checks a booking page and sends an ntfy push when new days open",
+  "main": "check.js",
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
